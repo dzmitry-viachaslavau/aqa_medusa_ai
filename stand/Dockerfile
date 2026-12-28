@@ -16,5 +16,7 @@ ENV NODE_ENV=production
 WORKDIR /server/apps/backend/.medusa/server
 ENV PATH=/server/apps/backend/node_modules/.bin:$PATH
 
+COPY init.sh /usr/local/bin/init.sh
+
 EXPOSE 9000
 CMD ["medusa", "start"]

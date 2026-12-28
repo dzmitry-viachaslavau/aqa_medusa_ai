@@ -1,5 +1,13 @@
 name: medusa-stand
 
+# Shared by every container that runs the backend image.
+x-backend-env: &backend-env
+  # Medusa expects SSL in production; the stand database has none.
+  DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
+  REDIS_URL: redis://redis:6379
+  JWT_SECRET: ${JWT_SECRET}
+  COOKIE_SECRET: ${COOKIE_SECRET}
+
 services:
   postgres:
     image: postgres:17-alpine
@@ -26,6 +34,21 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # Runs once: migrations, seed data, admin account. Then it exits.
+  init:
+    build: .
+    image: medusa-stand-backend
+    command: ["sh", "/usr/local/bin/init.sh"]
+    environment:
+      <<: *backend-env
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
 volumes:
   postgres-data:
