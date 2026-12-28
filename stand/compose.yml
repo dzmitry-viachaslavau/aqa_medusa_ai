@@ -41,7 +41,9 @@ services:
 
   # Runs once: migrations, seed data, admin account. Then it exits.
   init:
-    build: .
+    build:
+      context: .
+      target: backend
     image: medusa-stand-backend
     command: ["sh", "/usr/local/bin/init.sh"]
     environment:
@@ -60,6 +62,8 @@ services:
     environment: *backend-env
     ports:
       - "127.0.0.1:9000:9000"
+      # The storefront shares this container's network, so its port is opened here.
+      - "127.0.0.1:8000:8000"
     depends_on:
       init:
         condition: service_completed_successfully
@@ -69,6 +73,32 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+
+  # The store and its MCP endpoint. The first start takes longer: it builds the store.
+  storefront:
+    build:
+      context: .
+      target: storefront
+    image: medusa-stand-storefront
+    # One address, http://localhost:9000, must reach the backend both from the
+    # browser (search) and from the storefront server. A shared network gives that.
+    network_mode: "service:backend"
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
+      NEXT_PUBLIC_MEDUSA_BACKEND_URL: http://localhost:9000
+      NEXT_PUBLIC_BASE_URL: http://localhost:8000
+      NEXT_PUBLIC_DEFAULT_REGION: dk
+      NEXT_TELEMETRY_DISABLED: "1"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8000/dk').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      # Time for the first build; failures in this period do not count.
+      start_period: 300s
 
 volumes:
   postgres-data:
