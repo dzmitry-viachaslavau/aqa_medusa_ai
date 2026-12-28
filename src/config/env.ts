@@ -1,21 +1,20 @@
-export interface Env {
-    storeUrl: string
-    apiUrl: string
+import { existsSync } from 'node:fs'
+import { z } from 'zod'
+
+if (existsSync('.env')) {
+    process.loadEnvFile('.env')
 }
 
-function readUrl(name: string, fallback: string):
-string {
-    const value = process.env[name]
-    if (value === undefined || value === '') {
-return fallback
-}
-return value
-}
+const httpUrl = z.url({ protocol: /^https?$/ })
 
+const envSchema = z.object({
+    storeUrl: httpUrl,
+    apiUrl: httpUrl,
+})
 
-export const env: Env = {
-    storeUrl: readUrl('STORE_URL',
-        'http://localhost:8000'),
-    apiUrl: readUrl('API_URL',
-    'http://localhost:9000'),
-}
+export type Env = z.infer<typeof envSchema>
+
+export const env: Env = envSchema.parse({
+    storeUrl: process.env.STORE_URL,
+    apiUrl: process.env.API_URL,
+})
