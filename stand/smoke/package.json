@@ -1,0 +1,11 @@
+{
+  "name": "medusa-stand-smoke",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "order": "node order.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}
