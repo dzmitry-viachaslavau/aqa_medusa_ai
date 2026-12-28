@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    // Node runs the code as ES modules; tsc only checks types.
+    "target": "es2024",
+    "module": "nodenext",
+    "types": ["node"],
+    "noEmit": true,
+
+    "strict": true,
+    // array[0] may be undefined, and the compiler makes you handle it.
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+
+    // Imports name the real file, for example './env.ts'.
+    "allowImportingTsExtensions": true,
+    // Types are imported with "import type".
+    "verbatimModuleSyntax": true,
+    // Do not check the types inside node_modules.
+    "skipLibCheck": true
+  },
+  "include": ["src", "tests", "playwright.config.ts"]
+}

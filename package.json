@@ -1,0 +1,20 @@
+{
+  "name": "aqa_medusa_ai",
+  "version": "1.0.0",
+  "description": "AI-first test automation framework for the Medusa store",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "typescript": "6.0.3"
+  }
+}
