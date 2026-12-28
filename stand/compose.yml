@@ -7,6 +7,10 @@ x-backend-env: &backend-env
   REDIS_URL: redis://redis:6379
   JWT_SECRET: ${JWT_SECRET}
   COOKIE_SECRET: ${COOKIE_SECRET}
+  # Origins whose browser code may call the API.
+  STORE_CORS: http://localhost:8000
+  ADMIN_CORS: http://localhost:9000
+  AUTH_CORS: http://localhost:8000,http://localhost:9000
 
 services:
   postgres:
@@ -49,6 +53,22 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+
+  # Store API, Admin API and the admin at /app.
+  backend:
+    image: medusa-stand-backend
+    environment: *backend-env
+    ports:
+      - "127.0.0.1:9000:9000"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    healthcheck:
+      # The image has no curl, so Node makes the request.
+      test: ["CMD", "node", "-e", "fetch('http://localhost:9000/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
 volumes:
   postgres-data:

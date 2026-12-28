@@ -7,6 +7,8 @@ ADD https://github.com/medusajs/dtc-starter.git#bfcc962e273c78b9c1999b9d6a27a225
 
 RUN corepack enable
 RUN pnpm install --frozen-lockfile --filter @dtc/backend
+
+COPY medusa-config.ts apps/backend/medusa-config.ts
 RUN pnpm --filter @dtc/backend build
 
 # Set after the install: the build needs devDependencies.
