@@ -1,0 +1,46 @@
+name: stand
+
+on:
+  pull_request:
+    paths:
+      - "stand/**"
+      - ".github/workflows/stand.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  order:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Create stand/.env with random secrets
+        run: sh stand/create-env.sh
+
+      - name: Start the stand
+        run: docker compose -f stand/compose.yml up -d --wait --wait-timeout 600
+
+      - name: Place an order
+        working-directory: stand/smoke
+        run: |
+          npm ci
+          npm run order
+
+      - name: Show the logs
+        if: failure()
+        run: |
+          docker compose -f stand/compose.yml ps -a
+          docker compose -f stand/compose.yml logs --tail 200
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: failure-screenshot
+          path: stand/smoke/failure.png
+          if-no-files-found: ignore
