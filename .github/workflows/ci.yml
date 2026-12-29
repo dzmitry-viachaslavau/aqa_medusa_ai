@@ -1,0 +1,62 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+
+  smoke:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # There is no .env file on the runner, so the addresses are set here.
+      STORE_URL: http://localhost:8000
+      API_URL: http://localhost:9000
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+
+      - name: Create stand/.env with random secrets
+        run: sh stand/create-env.sh
+
+      - name: Start the stand
+        run: docker compose -f stand/compose.yml up -d --wait --wait-timeout 600
+
+      - name: Run the tests
+        run: npm test
+
+      - name: Show the stand logs
+        if: failure()
+        run: |
+          docker compose -f stand/compose.yml ps -a
+          docker compose -f stand/compose.yml logs --tail 200
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore

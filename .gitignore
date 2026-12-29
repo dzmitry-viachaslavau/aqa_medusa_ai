@@ -162,3 +162,7 @@ vite.config.ts.timestamp-*
 
 # Smoke script
 stand/smoke/failure.png
+
+# Playwright output
+test-results/
+playwright-report/
