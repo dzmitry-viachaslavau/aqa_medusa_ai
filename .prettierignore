@@ -1,0 +1,6 @@
+# The stand was finished in stage 0 and has its own style.
+stand/
+.github/workflows/stand.yml
+package-lock.json
+playwright-report/
+test-results/
