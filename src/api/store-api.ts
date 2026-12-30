@@ -16,7 +16,7 @@ export class StoreApi extends ApiClient {
     super(request, { 'x-publishable-api-key': publishableKey })
   }
 
-  async listProducts(): Promise<ProductList> {
-    return this.get('/store/products', productListSchema)
+  async listProducts(filter: { id?: string } = {}): Promise<ProductList> {
+    return this.get('/store/products', productListSchema, filter)
   }
 }

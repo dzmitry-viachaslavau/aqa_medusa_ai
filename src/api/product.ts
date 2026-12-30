@@ -13,3 +13,8 @@ export const productSchema = z.object({
 })
 
 export type Product = z.infer<typeof productSchema>
+
+export type NewProduct = Pick<Product, 'title'> & {
+  sizes: string[]
+  price: number
+}

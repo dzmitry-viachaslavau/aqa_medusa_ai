@@ -23,4 +23,20 @@ export abstract class ApiClient {
     })
     return schema.parse(await response.json())
   }
+
+  protected async post<T>(path: string, schema: z.ZodType<T>, data: object): Promise<T> {
+    const response = await this.request.post(`${env.apiUrl}${path}`, {
+      headers: this.headers,
+      data,
+      failOnStatusCode: true,
+    })
+    return schema.parse(await response.json())
+  }
+
+  protected async delete(path: string): Promise<void> {
+    await this.request.delete(`${env.apiUrl}${path}`, {
+      headers: this.headers,
+      failOnStatusCode: true,
+    })
+  }
 }
