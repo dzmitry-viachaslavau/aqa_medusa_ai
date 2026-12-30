@@ -12,6 +12,10 @@ export default defineConfig({
   },
   projects: [
     {
+      name: 'api',
+      testDir: './tests/api',
+    },
+    {
       name: 'storefront',
       testDir: './tests/storefront',
       use: { ...devices['Desktop Chrome'], channel: 'chrome' },
