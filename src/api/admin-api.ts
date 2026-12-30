@@ -1,6 +1,7 @@
 import type { APIRequestContext } from '@playwright/test'
 import { z } from 'zod'
 import { env } from '../config/env.ts'
+import { ApiClient } from './api-client.ts'
 
 const loginSchema = z.object({ token: z.string().min(1) })
 
@@ -8,13 +9,9 @@ const apiKeysSchema = z.object({
   api_keys: z.array(z.object({ token: z.string().min(1) })),
 })
 
-export class AdminApi {
-  private readonly request: APIRequestContext
-  private readonly token: string
-
+export class AdminApi extends ApiClient {
   private constructor(request: APIRequestContext, token: string) {
-    this.request = request
-    this.token = token
+    super(request, { Authorization: `Bearer ${token}` })
   }
 
   static async login(request: APIRequestContext): Promise<AdminApi> {
@@ -30,12 +27,8 @@ export class AdminApi {
   }
 
   async getPublishableKey(): Promise<string> {
-    const response = await this.request.get(`${env.apiUrl}/admin/api-keys`, {
-      headers: { Authorization: `Bearer ${this.token}` },
-      params: { type: 'publishable' },
-      failOnStatusCode: true,
-    })
-    const [key] = apiKeysSchema.parse(await response.json()).api_keys
+    const { api_keys } = await this.get('/admin/api-keys', apiKeysSchema, { type: 'publishable' })
+    const [key] = api_keys
     if (!key) {
       throw new Error('Unable to get publishable key')
     }
