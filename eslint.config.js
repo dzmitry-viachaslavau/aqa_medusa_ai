@@ -14,6 +14,10 @@ export default defineConfig(
     languageOptions: {
       parserOptions: { projectService: true },
     },
+    rules: {
+      // Playwright needs "({}, use)" when a fixture has no dependencies.
+      'no-empty-pattern': ['error', { allowObjectPatternsAsParameters: true }],
+    },
   },
   {
     files: ['tests/**/*.ts'],

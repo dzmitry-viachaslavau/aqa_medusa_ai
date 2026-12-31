@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { env } from '../config/env.ts'
 import { ApiClient } from './api-client.ts'
 import { type NewProduct, type Product, productSchema } from './product.ts'
+import { first } from '../utils/first.ts'
 
 const loginSchema = z.object({ token: z.string().min(1) })
 
@@ -65,12 +66,4 @@ export class AdminApi extends ApiClient {
   async deleteProduct(id: string): Promise<void> {
     await this.delete(`/admin/products/${id}`)
   }
-}
-
-function first<T>(items: T[], name: string): T {
-  const [item] = items
-  if (item === undefined) {
-    throw new Error(`The store has no ${name}`)
-  }
-  return item
 }

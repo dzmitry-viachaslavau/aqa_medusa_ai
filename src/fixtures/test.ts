@@ -1,12 +1,15 @@
 import { test as base } from '@playwright/test'
 import { AdminApi } from '../api/admin-api.ts'
-import type { Product } from '../api/product.ts'
+import type { Cart } from '../api/cart.ts'
+import type { NewProduct, Product } from '../api/product.ts'
 import { StoreApi } from '../api/store-api.ts'
 import { buildProduct } from '../data/product-factory.ts'
 
 interface TestFixtures {
   storeApi: StoreApi
+  newProduct: NewProduct
   product: Product
+  cart: Cart
 }
 
 interface WorkerFixtures {
@@ -35,10 +38,18 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     await use(new StoreApi(request, publishableKey))
   },
 
-  product: async ({ adminApi }, use) => {
-    const product = await adminApi.createProduct(buildProduct())
+  newProduct: async ({}, use) => {
+    await use(buildProduct())
+  },
+
+  product: async ({ adminApi, newProduct }, use) => {
+    const product = await adminApi.createProduct(newProduct)
     await use(product)
     await adminApi.deleteProduct(product.id)
+  },
+
+  cart: async ({ storeApi }, use) => {
+    await use(await storeApi.createCart())
   },
 })
 
