@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test'
 
+/**
+ * A guest opens the catalog from the menu and goes to a product.
+ *
+ * Checks that the product page shows the same title as the catalog card
+ * and that the product can be added to the cart.
+ */
 test('guest opens a product from the catalog', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Menu' }).click()

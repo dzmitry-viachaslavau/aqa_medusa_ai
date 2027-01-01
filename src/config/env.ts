@@ -17,8 +17,13 @@ const envSchema = z.object({
   adminPassword: z.string().min(1),
 })
 
+/** Settings the tests need to run. */
 export type Env = z.infer<typeof envSchema>
 
+/**
+ * Checked settings from environment variables, `.env` and `stand/.env`.
+ * A missing or invalid value stops the run before the first test.
+ */
 export const env: Env = envSchema.parse({
   storeUrl: process.env.STORE_URL,
   apiUrl: process.env.API_URL,
