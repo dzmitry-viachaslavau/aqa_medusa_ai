@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+/** Cart fields the tests rely on. Prices are in euros, not cents. */
 export const cartSchema = z.object({
   id: z.string().startsWith('cart_'),
   total: z.number(),
@@ -13,4 +14,5 @@ export const cartSchema = z.object({
   ),
 })
 
+/** Cart, as the Store API returns it. */
 export type Cart = z.infer<typeof cartSchema>
